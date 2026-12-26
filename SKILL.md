@@ -1,6 +1,6 @@
 ---
 name: vps-reality-builder
-description: Use when a user wants to build, replace, or maintain a VPS self-hosted proxy ("梯子/翻墙节点/自建代理"), especially Vultr VPS + VLESS Reality + XTLS-Vision on Ubuntu, when guiding cloud VPS purchase/plan selection/Alipay payment/IP-block screening, wiring the node into Prism Browser or Opua fingerprint-browser environments while separating daily home proxy routing, connecting Android/iPhone phones to the VPS, or troubleshooting Reality / Prism / mobile proxy connection failures. Triggers include 搭梯子, 自建节点, 搭VPS, Vultr买服务器, Reality节点, 指纹浏览器配代理, 手机连VPS, VPS换IP, 节点连不上.
+description: Use when a user wants to build, replace, or maintain a VPS self-hosted proxy ("梯子/翻墙节点/自建代理"), especially Vultr VPS + VLESS Reality + XTLS-Vision on Ubuntu, when guiding cloud VPS purchase/plan selection/Alipay payment/IP-block screening, installing or deploying Prism Browser Community to a chosen folder, wiring the node into Prism Browser or Opua fingerprint-browser environments while separating daily home proxy routing, connecting Android/iPhone phones to the VPS, or troubleshooting Reality / Prism / mobile proxy connection failures. Triggers include 搭梯子, 自建节点, 搭VPS, Vultr买服务器, Reality节点, 安装Prism, 部署Prism指纹浏览器, 指纹浏览器配代理, 手机连VPS, VPS换IP, 节点连不上.
 ---
 
 # VPS Reality 自建代理全流程（购买 → 验 IP → 部署 → 本地分流 → 指纹浏览器 / 手机接入）
@@ -104,6 +104,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>\scripts\setup_l
 - 自动调用 `verify_tunnel.ps1` 验收：Prism 口国内外 IP 都是 VPS IP；日常口国外是 VPS IP、国内是用户本地运营商 IP。
 
 注意：`stop.ps1` 会停掉机器上的 `xray` 进程（该工作区默认独占一个 xray 进程），重跑脚本后如有 Prism 窗口开着其网络会瞬断重连，属正常。
+
+## 阶段 4.5：一键安装 Prism Browser Community（可选步骤，用户要求装浏览器时执行）
+
+用户还没装 Prism、或者要求把它部署到某个目录时，直接调用封装好的安装脚本（走官方 GitHub Releases 的 Windows x64 免安装 ZIP，自动 SHA-256 校验，精准落到指定目录）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>\scripts\install_prism.ps1" `
+  -InstallDir "E:\Program Files (x86)\Prism Browser Community" -SmokeTest
+```
+
+脚本特性与安全规则：
+- 默认下载最新版官方 `Prism-Browser-<ver>-windows-x64-portable.zip`，也可加 `-Version v0.4.1` 指定版本；
+- 自动探测可用 GitHub 访问线路（显式 `-Proxy` > 直连 > 本地常见代理端口 `10809/10811/7890/7892` 等），不用手工处理 `curl` 不走系统代理的问题；
+- **强制 SHA-256 校验**（先取 GitHub asset `digest` 字段，缺了再下 `SHA256SUMS.txt` 核对，对不上立即删包中止，绝不装来路不明包）；
+- 解压主程序到目标目录根（`Prism Browser.exe`），自带内核位于 `resources\kernels\current\chrome.exe`（社区版自带 Chromium 144，无需首次联网下载内核）；
+- 自动创建桌面和开始菜单 `Prism Browser Community.lnk` 快捷方式；
+- 目标目录非空时**默认中止保护**，只有用户明确要求覆盖/升级才传 `-Force`（会先停掉该目录下正在运行的 Prism 进程；用户的账号/环境数据在 `%APPDATA%\prism-browser` 不在安装目录，不会被清掉）；
+- `-SmokeTest` 会启动一次做窗口验证：脚本内部已处理 `Remove-Item Env:\ELECTRON_RUN_AS_NODE`（防 DSH 环境继承导致 Electron 以 Node 模式秒退），测试后保持窗口运行给用户用。
+- 提醒用户：Prism 社区版构建**无代码签名（NotSigned）**，属预期；安装包许可为 MITNC-1.0（非商业使用限制），本地环境数量不限；改内核、MCP、自动化 API、计划任务属 Pro 功能。
 
 ## 阶段 5：接入指纹浏览器（Prism / Opua 等）
 

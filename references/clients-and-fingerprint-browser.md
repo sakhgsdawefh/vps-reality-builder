@@ -25,6 +25,7 @@
 
 ### 3. Prism 已知实用知识（实测确认）
 - Prism Browser Community（`DFarm6/Prism-Browser-Community`）：它是 **Electron** 桌面壳 + 内置 Chromium 144 定制内核（`resources\kernels\current\chrome.exe`）。
+- **自动化安装**：直接用本技能的 `scripts\install_prism.ps1`（`-InstallDir` 指定目录，`-SmokeTest` 启动验证）。选官方 Releases 的 **Windows `portable.zip`** 而不是 MSI 的原因：MSI 常忽略自定义安装目录写死默认路径，而 portable.zip 就是完整的解压目录，直接解压即可精准落到用户要求的任意路径；解压时顺便完成 SHA-256 比对。若用户要求装 MSI，也可下载后静默参数安装并核对注册表路径，但默认 zip 最干净可控。
 - 免费版：本地环境数量不限，内置 Chromium 144 内核免费可用；**改/换/下载其他浏览器内核**（会提示「修改浏览器内核需要 Prism Pro」）、**MCP**、**自动化 API（automation-api）**、**计划任务（scheduler）** 属于 Pro 激活功能，手动多开用不到可忽略激活弹窗。
 - 环境数据目录：默认在 `C:\Users\<用户>\AppData\Roaming\prism-browser\vault\`（`profiles.json` 存环境元数据）。
 - 如果用了非官方面板（如 Tauri 壳的 Opua，安装时内嵌 MV3 扩展 `inject.js` 改指纹）：这类 JS 注入方案在 Web Worker、字体、屏幕分辨率等维度覆盖较弱；Prism 自带定制 C++ 内核覆盖更全。
